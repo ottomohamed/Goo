@@ -79,9 +79,6 @@ function Home() {
   return (
     <main className="goo-shell min-h-[100dvh]">
       <header className="mx-auto flex max-w-[1240px] items-center justify-between px-5 py-5 sm:px-8 lg:px-10">
-        <button onClick={clearSearch} className="flex items-center gap-2 text-[25px] leading-none text-[#194e42] goo-wordmark" aria-label="goo home" data-testid="button-goo-home">
-          <span aria-hidden="true">g<span className="goo-wheel" /><span className="goo-wheel" /></span>
-        </button>
         <div className="hidden items-center gap-2 text-[13px] font-medium text-[#5e6b67] sm:flex">
           <span className="h-2 w-2 rounded-full bg-[#2f876c]" />
           A practical reference library
@@ -99,8 +96,16 @@ function Home() {
         <p className="enter-delay mx-auto mt-5 max-w-[550px] text-[15px] leading-7 text-[#61716c] sm:text-[17px]">
           Start with what you’ve noticed. Get a clearer idea of what it could mean and what to do next.
         </p>
+        <button
+          onClick={clearSearch}
+          className="enter-delay goo-wordmark mx-auto mt-5 block text-[68px] leading-none text-[#194e42] sm:text-[82px]"
+          aria-label="goo home"
+          data-testid="button-goo-home"
+        >
+          <span aria-hidden="true">g<span className="goo-wheel" /><span className="goo-wheel" /></span>
+        </button>
         <form
-          className="enter-delay mx-auto mt-8 flex max-w-[720px] items-center rounded-[19px] border border-[#d6d7cc] bg-[#fffefa] p-2 shadow-[0_12px_36px_rgba(39,63,53,.09)] transition focus-within:border-[#67907f] focus-within:shadow-[0_12px_40px_rgba(39,93,73,.13)]"
+          className="enter-delay mx-auto mt-5 flex max-w-[720px] items-center rounded-[19px] border border-[#d6d7cc] bg-[#fffefa] p-2 shadow-[0_12px_36px_rgba(39,63,53,.09)] transition focus-within:border-[#67907f] focus-within:shadow-[0_12px_40px_rgba(39,93,73,.13)]"
           onSubmit={(event) => { event.preventDefault(); submitSearch(); }}
           role="search"
         >
