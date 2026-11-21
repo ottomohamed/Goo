@@ -1,0 +1,84 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --font-sans: var(--app-font-sans);
+  --font-mono: var(--app-font-mono);
+  --radius-lg: var(--radius);
+}
+
+:root {
+  --background: 43 37% 96%;
+  --foreground: 202 34% 15%;
+  --card: 45 35% 99%;
+  --card-foreground: 202 34% 15%;
+  --border: 39 23% 85%;
+  --input: 39 23% 85%;
+  --primary: 163 43% 30%;
+  --primary-foreground: 48 43% 97%;
+  --secondary: 42 30% 91%;
+  --secondary-foreground: 202 34% 20%;
+  --muted: 43 26% 92%;
+  --muted-foreground: 199 12% 45%;
+  --accent: 29 83% 63%;
+  --accent-foreground: 202 34% 15%;
+  --ring: 163 43% 30%;
+  --radius: 1rem;
+  --app-font-sans: 'DM Sans', sans-serif;
+  --app-font-mono: 'Space Mono', monospace;
+}
+
+.dark {
+  --background: 202 31% 11%;
+  --foreground: 43 30% 92%;
+  --card: 202 27% 15%;
+  --card-foreground: 43 30% 92%;
+  --border: 202 20% 26%;
+  --input: 202 20% 26%;
+  --primary: 157 42% 53%;
+  --primary-foreground: 202 35% 12%;
+  --secondary: 202 22% 20%;
+  --secondary-foreground: 43 30% 92%;
+  --muted: 202 22% 19%;
+  --muted-foreground: 199 14% 66%;
+  --accent: 29 83% 63%;
+  --accent-foreground: 202 34% 15%;
+  --ring: 157 42% 53%;
+}
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground antialiased; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+}
+
+.goo-shell { background-image: radial-gradient(ellipse at 50% 0%, hsl(42 47% 91% / .72), transparent 55%); }
+.goo-wordmark { font-family: var(--app-font-sans); font-weight: 700; letter-spacing: -.09em; }
+.goo-wheel { display:inline-grid; place-items:center; width:.78em; height:.78em; border: .105em solid currentColor; border-radius:50%; position:relative; font-size:.88em; margin:0 .015em; }
+.goo-wheel::after { content:""; width:.22em; height:.22em; border-radius:50%; background:currentColor; box-shadow:0 -.22em 0 -.06em currentColor, 0 .22em 0 -.06em currentColor, .22em 0 0 -.06em currentColor, -.22em 0 0 -.06em currentColor; }
+.enter { animation: arrive .55s cubic-bezier(.2,.7,.2,1) both; }
+.enter-delay { animation: arrive .65s cubic-bezier(.2,.7,.2,1) .12s both; }
+@keyframes arrive { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+.hide-scrollbar::-webkit-scrollbar { display:none; }
+.hide-scrollbar { scrollbar-width:none; }
+::selection { background: hsl(29 83% 63% / .38); }

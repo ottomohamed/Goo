@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "goo — بحث أعطال السيارات"
+description = "محرك بحث عربي متخصص يساعد مالكي السيارات على فهم أعطالها من خلال الأعراض أو رموز الأعطال، مع أسباب محتملة وخطوات فحص عملية."
+version = "1.0.0"
+id = "artifacts/goo-car-search"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21163
+
+[services.development]
+run = "pnpm --filter @workspace/goo-car-search run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/goo-car-search", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/goo-car-search/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21163"
+BASE_PATH = "/"
