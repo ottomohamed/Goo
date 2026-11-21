@@ -78,34 +78,29 @@ function Home() {
 
   return (
     <main className="goo-shell min-h-[100dvh]">
-      <header className="mx-auto flex max-w-[1240px] items-center justify-between px-5 py-5 sm:px-8 lg:px-10">
-        <div className="hidden items-center gap-2 text-[13px] font-medium text-[#5e6b67] sm:flex">
-          <span className="h-2 w-2 rounded-full bg-[#2f876c]" />
-          A practical reference library
-        </div>
-        <a href="#about" className="rounded-full border border-[#d9d5c9] bg-[#fbfaf5] px-4 py-2 text-[13px] font-semibold text-[#344c46] transition hover:border-[#8d9e95] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b705b]" data-testid="link-about">About goo</a>
-      </header>
-
-      <section className="mx-auto max-w-[1000px] px-5 pb-10 pt-10 text-center sm:px-8 sm:pt-16">
-        <div className="enter inline-flex items-center gap-2 rounded-full border border-[#dcd8cd] bg-[#f9f7ef] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[.13em] text-[#507063]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#e39a56]" /> Car trouble, made clearer
-        </div>
-        <h1 className="enter mt-6 text-[42px] font-semibold leading-[1.04] tracking-[-.055em] text-[#193b35] sm:text-[66px]">
-          Something’s up<br className="sm:hidden" /> with your car?
-        </h1>
-        <p className="enter-delay mx-auto mt-5 max-w-[550px] text-[15px] leading-7 text-[#61716c] sm:text-[17px]">
-          Start with what you’ve noticed. Get a clearer idea of what it could mean and what to do next.
-        </p>
+      <section className="mx-auto max-w-[1000px] px-5 pb-10 pt-8 text-center sm:px-8 sm:pt-12">
         <button
           onClick={clearSearch}
-          className="enter-delay goo-wordmark mx-auto mt-5 block text-[68px] leading-none text-[#194e42] sm:text-[82px]"
+          className="enter goo-wordmark mx-auto block text-[68px] leading-none text-[#194e42] sm:text-[88px]"
           aria-label="goo home"
           data-testid="button-goo-home"
         >
           <span aria-hidden="true">g<span className="goo-wheel" /><span className="goo-wheel" /></span>
         </button>
+        <div className="enter-delay mt-3 text-[11px] font-medium text-[#5e6b67] sm:text-xs">
+          A practical reference library
+        </div>
+        <div className="enter-delay mt-4 inline-flex items-center gap-2 rounded-full border border-[#dcd8cd] bg-[#f9f7ef] px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[.13em] text-[#507063] sm:text-[11px]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#e39a56]" /> Car trouble, made clearer
+        </div>
+        <h1 className="enter mt-4 text-[30px] font-semibold leading-[1.08] tracking-[-.045em] text-[#193b35] sm:text-[44px]">
+          Something’s up<br className="sm:hidden" /> with your car?
+        </h1>
+        <p className="enter-delay mx-auto mt-3 max-w-[550px] text-[14px] leading-6 text-[#61716c] sm:text-[15px]">
+          Start with what you’ve noticed. Get a clearer idea of what it could mean and what to do next.
+        </p>
         <form
-          className="enter-delay mx-auto mt-5 flex max-w-[720px] items-center rounded-[19px] border border-[#d6d7cc] bg-[#fffefa] p-2 shadow-[0_12px_36px_rgba(39,63,53,.09)] transition focus-within:border-[#67907f] focus-within:shadow-[0_12px_40px_rgba(39,93,73,.13)]"
+          className="enter-delay mx-auto mt-6 flex max-w-[720px] items-center rounded-[19px] border border-[#d6d7cc] bg-[#fffefa] p-2 shadow-[0_12px_36px_rgba(39,63,53,.09)] transition focus-within:border-[#67907f] focus-within:shadow-[0_12px_40px_rgba(39,93,73,.13)]"
           onSubmit={(event) => { event.preventDefault(); submitSearch(); }}
           role="search"
         >
@@ -133,6 +128,7 @@ function Home() {
           <ShieldCheck size={17} className="mt-0.5 shrink-0 text-[#39715c]" />
           <span><strong className="font-semibold text-[#304f41]">A starting point, not a diagnosis.</strong> goo uses a local reference library—not live web search. A qualified mechanic can confirm what’s really going on.</span>
         </div>
+        <a href="#about" className="mt-4 inline-block text-[11px] font-medium text-[#64756b] underline decoration-[#c5cec3] underline-offset-4 transition hover:text-[#2b705b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b705b]" data-testid="link-about">About goo</a>
       </section>
 
       <section className="mx-auto max-w-[1160px] px-5 pb-12 pt-4 sm:px-8 lg:px-10">
