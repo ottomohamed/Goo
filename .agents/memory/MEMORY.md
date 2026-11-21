@@ -1,0 +1,1 @@
+- [Replit Vite base paths](vite-base-path.md) — Preserve a non-empty managed `BASE_PATH`; default only when it is absent.

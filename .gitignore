@@ -14,6 +14,12 @@ out-tsc
 .output
 .vercel
 
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+!.env.*.example
+
 # dependencies
 node_modules
 

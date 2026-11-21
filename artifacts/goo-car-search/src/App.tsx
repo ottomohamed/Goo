@@ -4,7 +4,7 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
-import { faults, type Fault } from '@/data/faults';
+import { useListFaults, type Fault, type ListFaultsParams } from '@workspace/api-client-react';
 import {
   AlertTriangle, ArrowRight, CarFront, ChevronRight, CircleDot, Clock3,
   Cog, HelpCircle, Search, ShieldCheck, SlidersHorizontal, Thermometer, Wrench, X, Zap,
@@ -27,32 +27,48 @@ function Home() {
   const [selected, setSelected] = useState<Fault | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const categories: { name: string; icon: LucideIcon; count: string }[] = [
-    { name: 'Engine', icon: Cog, count: '4 guides' },
-    { name: 'Brakes', icon: CircleDot, count: '2 guides' },
-    { name: 'Electrical', icon: Zap, count: '2 guides' },
-    { name: 'Cooling', icon: Thermometer, count: '2 guides' },
-    { name: 'Tyres & wheels', icon: CarFront, count: '2 guides' },
-    { name: 'Transmission', icon: Wrench, count: '1 guide' },
+  const categories: { name: string; icon: LucideIcon }[] = [
+    { name: 'Engine', icon: Cog },
+    { name: 'Brakes', icon: CircleDot },
+    { name: 'Electrical', icon: Zap },
+    { name: 'Cooling', icon: Thermometer },
+    { name: 'Tyres & wheels', icon: CarFront },
+    { name: 'Transmission', icon: Wrench },
   ];
   const normalized = submittedTerm.trim().toLowerCase();
+  const hasFilters = Boolean(submittedTerm.trim()) || category !== 'All topics' || urgency !== 'Any urgency';
+  const searchFilters: ListFaultsParams = {
+    ...(submittedTerm.trim() ? { q: submittedTerm.trim() } : {}),
+    ...(category !== 'All topics' ? { category: category as ListFaultsParams['category'] } : {}),
+    ...(urgency !== 'Any urgency' ? { urgency: urgency as ListFaultsParams['urgency'] } : {}),
+  };
+  const allFaultsQuery = useListFaults();
+  const filteredFaultsQuery = useListFaults(searchFilters, {
+    query: { enabled: hasFilters },
+  });
+  const allFaults = allFaultsQuery.data ?? [];
+  const filteredFaults = filteredFaultsQuery.data ?? [];
   const results = useMemo(() => {
-    let list = faults.filter((fault) => {
-      const text = [
-        fault.title, fault.category, fault.summary, ...fault.symptoms, ...fault.causes,
-        ...fault.aliases, ...fault.codes,
-      ].join(' ').toLowerCase();
-      const words = normalized.split(/\s+/).filter(Boolean);
-      const matchesQuery = !words.length || words.every((word) => text.includes(word));
-      return matchesQuery && (category === 'All topics' || fault.category === category) &&
-        (urgency === 'Any urgency' || fault.urgency === urgency);
-    });
-    if (!normalized && category === 'All topics') {
+    const list = hasFilters ? filteredFaults : allFaults;
+    if (!hasFilters) {
       const featured = ['engine-misfire', 'check-engine', 'battery-no-start', 'brake-noise', 'overheating', 'flat-tire'];
-      list = list.filter((fault) => featured.includes(fault.id));
+      return list.filter((fault) => featured.includes(fault.id));
     }
     return list;
-  }, [normalized, category, urgency]);
+  }, [allFaults, filteredFaults, hasFilters]);
+  const resultsLoading = hasFilters
+    ? filteredFaultsQuery.isLoading
+    : allFaultsQuery.isLoading;
+  const resultsError = hasFilters
+    ? filteredFaultsQuery.isError
+    : allFaultsQuery.isError;
+  const retryResults = () => {
+    if (hasFilters) {
+      void filteredFaultsQuery.refetch();
+    } else {
+      void allFaultsQuery.refetch();
+    }
+  };
 
   const submitSearch = (value = term) => {
     setTerm(value);
@@ -126,7 +142,7 @@ function Home() {
         </div>
         <div className="mx-auto mt-7 flex max-w-[680px] items-start justify-center gap-2.5 rounded-xl bg-[#e9efe8]/75 px-4 py-3 text-left text-[12px] leading-5 text-[#50665b]">
           <ShieldCheck size={17} className="mt-0.5 shrink-0 text-[#39715c]" />
-          <span><strong className="font-semibold text-[#304f41]">A starting point, not a diagnosis.</strong> goo uses a local reference library—not live web search. A qualified mechanic can confirm what’s really going on.</span>
+          <span><strong className="font-semibold text-[#304f41]">A starting point, not a diagnosis.</strong> goo uses a curated reference library—not live web search. A qualified mechanic can confirm what’s really going on.</span>
         </div>
         <a href="#about" className="mt-4 inline-block text-[11px] font-medium text-[#64756b] underline decoration-[#c5cec3] underline-offset-4 transition hover:text-[#2b705b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b705b]" data-testid="link-about">About goo</a>
       </section>
@@ -140,13 +156,18 @@ function Home() {
           <span className="hidden text-[12px] text-[#89918a] sm:block">Choose a topic to explore the library</span>
         </div>
         <div className="hide-scrollbar -mx-5 flex gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-6">
-          {categories.map(({ name, icon: Icon, count }) => (
+          {categories.map(({ name, icon: Icon }) => {
+            const count = allFaults.filter((fault) => fault.category === name).length;
+            const countLabel = allFaultsQuery.isLoading || allFaultsQuery.isError
+              ? 'guides'
+              : `${count} ${count === 1 ? 'guide' : 'guides'}`;
+            return (
             <button key={name} onClick={() => pickCategory(name)} className={`group min-w-[148px] rounded-[17px] border px-4 py-4 text-left transition hover:-translate-y-0.5 hover:border-[#b7c4b7] hover:bg-[#fffefa] sm:min-w-0 ${category === name ? 'border-[#6d9580] bg-[#f3f5ec]' : 'border-[#e0ddd3] bg-[#f9f7f0]'}`} data-testid={`button-category-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
               <div className={`mb-3 grid h-9 w-9 place-items-center rounded-xl ${category === name ? 'bg-[#dce9dd] text-[#2d674f]' : 'bg-[#eeeee5] text-[#587167]'}`}><Icon size={18} strokeWidth={1.8} /></div>
               <div className="text-[13px] font-semibold text-[#344e45]">{name}</div>
-              <div className="mt-1 text-[11px] text-[#8b938b]">{count}</div>
+              <div className="mt-1 text-[11px] text-[#8b938b]">{countLabel}</div>
             </button>
-          ))}
+          )})}
         </div>
       </section>
 
@@ -154,12 +175,12 @@ function Home() {
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4 border-t border-[#dedbd1] pt-7">
           <div>
             <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.14em] text-[#9b7956]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#e39a56]" /> Local reference library
+              <span className="h-1.5 w-1.5 rounded-full bg-[#e39a56]" /> Fault reference library
             </div>
             <h2 className="mt-2 text-[24px] font-semibold tracking-[-.04em] text-[#203d36]">
               {normalized ? `Results for “${submittedTerm}”` : category !== 'All topics' ? category : 'Common things to check'}
             </h2>
-            <p className="mt-1 text-[13px] text-[#78857e]">{results.length} {results.length === 1 ? 'guide' : 'guides'} in this view</p>
+            <p className="mt-1 text-[13px] text-[#78857e]">{resultsLoading ? 'Loading guides…' : `${results.length} ${results.length === 1 ? 'guide' : 'guides'} in this view`}</p>
           </div>
           <div className="flex items-center gap-2">
             <button onClick={() => setFiltersOpen(!filtersOpen)} className={`flex items-center gap-2 rounded-full border px-3.5 py-2 text-[12px] font-semibold transition ${filtersOpen || urgency !== 'Any urgency' ? 'border-[#8ba08e] bg-[#eaf0e8] text-[#305c48]' : 'border-[#d8d9ce] bg-[#fbfaf5] text-[#53665e]'}`} aria-expanded={filtersOpen} data-testid="button-toggle-filters">
@@ -176,7 +197,17 @@ function Home() {
           ))}
         </div>}
 
-        {results.length ? (
+        {resultsLoading ? (
+          <div className="rounded-[22px] border border-[#e0ddd3] bg-[#fffefa] px-6 py-12 text-center text-[13px] text-[#718078]" role="status" aria-live="polite">
+            Loading fault guides…
+          </div>
+        ) : resultsError ? (
+          <div className="rounded-[22px] border border-[#e4c7ba] bg-[#fbf1eb] px-6 py-10 text-center" role="alert">
+            <h3 className="text-[17px] font-semibold text-[#704a3d]">Fault guides could not be loaded</h3>
+            <p className="mt-2 text-[13px] leading-5 text-[#806b61]">Check the database connection and try again.</p>
+            <button onClick={retryResults} className="mt-4 rounded-full bg-[#205b4c] px-4 py-2.5 text-[12px] font-semibold text-white hover:bg-[#18483d]" data-testid="button-retry-guides">Try again</button>
+          </div>
+        ) : results.length ? (
           <div className="grid gap-3 md:grid-cols-2">
             {results.map((fault, index) => (
               <button key={fault.id} onClick={() => setSelected(fault)} className={`group flex min-h-[164px] flex-col rounded-[18px] border border-[#e0ddd3] bg-[#fffefa] p-5 text-left transition hover:-translate-y-0.5 hover:border-[#b7c6b8] hover:shadow-[0_12px_28px_rgba(39,63,53,.07)] enter ${index > 1 ? 'enter-delay' : ''}`} data-testid={`card-fault-${fault.id}`}>
@@ -217,7 +248,7 @@ function Home() {
             <span className="text-[19px] goo-wordmark" aria-hidden="true">g<span className="goo-wheel" /><span className="goo-wheel" /></span>
             <span>Plain-language car fault references, wherever you drive.</span>
           </div>
-          <span>Local library · English-language information · Not a live search engine</span>
+          <span>Curated library · English-language information · Not a live search engine</span>
         </div>
       </footer>
 
