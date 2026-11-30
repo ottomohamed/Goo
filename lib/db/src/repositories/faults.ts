@@ -1,6 +1,6 @@
 import { and, asc, eq, sql } from "drizzle-orm";
-import { db } from "../index";
-import { faultsTable, type FaultRecord } from "../schema/faults";
+import { db } from "../index.js";
+import { faultsTable, type FaultRecord } from "../schema/faults.js";
 
 export interface FaultSearch {
   q?: string;

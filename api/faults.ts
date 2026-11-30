@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { ListFaultsQueryParams, ListFaultsResponse } from "@workspace/api-zod";
-import { faultDataSource } from "@workspace/db/faults";
+// Relative ".js" imports (instead of @workspace/* package names) so Vercel's
+// Node runtime can load the compiled shared code without a bundler.
+import { ListFaultsQueryParams, ListFaultsResponse } from "../lib/api-zod/src/generated/api.js";
 
 type JsonResponse = Record<string, unknown> | unknown[];
 
@@ -30,10 +31,13 @@ export default async function handler(
   }
 
   try {
+    // Imported lazily: lib/db throws at import time when DATABASE_URL is missing,
+    // and we want that to surface as a 503 instead of crashing the function.
+    const { faultDataSource } = await import("../lib/db/src/repositories/faults.js");
     const faults = await faultDataSource.list(parsed.data);
     sendJson(response, 200, ListFaultsResponse.parse(faults));
-  } catch {
-    console.error("Fault search is temporarily unavailable.");
+  } catch (error) {
+    console.error("Fault search is temporarily unavailable.", error);
     sendJson(response, 503, { error: "Fault search is temporarily unavailable." });
   }
 }
