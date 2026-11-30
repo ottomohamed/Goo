@@ -13,7 +13,7 @@
       "path": "./lib/api-zod"
     },
     {
-      "path": "./api"
+      "path": "./api/tsconfig.build.json"
     }
   ]
 }

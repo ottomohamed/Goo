@@ -1,20 +1,8 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    "composite": true,
-    "declaration": true,
-    "emitDeclarationOnly": true,
-    "outDir": "../dist/api-types",
-    "rootDir": ".",
+    "noEmit": true,
     "types": ["node"]
   },
-  "include": ["*.ts"],
-  "references": [
-    {
-      "path": "../lib/db"
-    },
-    {
-      "path": "../lib/api-zod"
-    }
-  ]
+  "include": ["*.ts"]
 }
